@@ -10,7 +10,17 @@ class Product extends Model
 {
     use HasFactory, SoftDeletes;
 
-    protected $fillable = ['sku', 'slug', 'price', 'sale_price', 'stock', 'status'];
+    protected $fillable = ['seller_id', 'sku', 'slug', 'price', 'sale_price', 'stock', 'status'];
+
+    public function seller()
+    {
+        return $this->belongsTo(Seller::class);
+    }
+
+    public function reviews()
+    {
+        return $this->hasMany(Review::class);
+    }
 
     public function translations()
     {

@@ -56,4 +56,19 @@ Route::prefix('v1')->group(function () {
         Route::post('/coupons/apply', [\App\Http\Controllers\Api\V1\Coupons\CouponController::class, 'apply']);
         Route::apiResource('coupons', \App\Http\Controllers\Api\V1\Coupons\CouponController::class);
     });
+
+    // Sellers Module
+    Route::get('/sellers', [\App\Http\Controllers\Api\V1\Sellers\SellerController::class, 'index']);
+    Route::get('/sellers/{seller}', [\App\Http\Controllers\Api\V1\Sellers\SellerController::class, 'show']);
+    Route::middleware('auth:sanctum')->group(function () {
+        Route::apiResource('sellers', \App\Http\Controllers\Api\V1\Sellers\SellerController::class)->except(['index', 'show']);
+    });
+
+    // Reviews Module
+    Route::get('/products/{product}/reviews', [\App\Http\Controllers\Api\V1\Reviews\ReviewController::class, 'index']);
+    Route::middleware('auth:sanctum')->group(function () {
+        Route::post('/products/{product}/reviews', [\App\Http\Controllers\Api\V1\Reviews\ReviewController::class, 'store']);
+        Route::put('/reviews/{review}/approve', [\App\Http\Controllers\Api\V1\Reviews\ReviewController::class, 'approve']);
+        Route::delete('/reviews/{review}', [\App\Http\Controllers\Api\V1\Reviews\ReviewController::class, 'destroy']);
+    });
 });
