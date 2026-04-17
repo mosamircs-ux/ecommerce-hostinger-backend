@@ -12,11 +12,14 @@ class OrderFactory extends Factory
     public function definition(): array
     {
         return [
-            'total' => 0, // Will be updated by seeder
+            'user_id' => \App\Models\User::factory(),
+            'order_number' => 'ORD-' . strtoupper($this->faker->bothify('??#?#?##??')),
+            'total' => $this->faker->randomFloat(4, 10, 1000),
             'currency' => 'USD',
             'exchange_rate' => 1.0,
-            'payment_status' => $this->faker->randomElement(['pending', 'paid', 'failed']),
-            'shipping_status' => $this->faker->randomElement(['pending', 'processing', 'shipped', 'delivered']),
+            'status' => 'pending',
+            'payment_status' => 'pending',
+            'shipping_status' => 'pending',
         ];
     }
 }

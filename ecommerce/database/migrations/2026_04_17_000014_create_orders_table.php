@@ -26,6 +26,10 @@ return new class extends Migration
             $table->decimal('exchange_rate', 12, 6)->default(1.000000); // Rate at time of purchase
             
             // Statuses
+            $table->enum('status', ['pending', 'processing', 'shipped', 'delivered', 'cancelled', 'returned'])
+                  ->default('pending')
+                  ->index();
+
             $table->enum('payment_status', ['pending', 'paid', 'failed', 'refunded'])
                   ->default('pending')
                   ->index();
@@ -40,6 +44,9 @@ return new class extends Migration
             
             $table->unsignedBigInteger('billing_address_id')->nullable();
             $table->foreign('billing_address_id')->references('id')->on('addresses')->onDelete('set null');
+            
+            $table->unsignedBigInteger('payment_method_id')->nullable();
+            $table->foreign('payment_method_id')->references('id')->on('payment_methods')->onDelete('set null');
             
             $table->text('notes')->nullable();
 
