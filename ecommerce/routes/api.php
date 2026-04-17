@@ -71,4 +71,11 @@ Route::prefix('v1')->group(function () {
         Route::put('/reviews/{review}/approve', [\App\Http\Controllers\Api\V1\Reviews\ReviewController::class, 'approve']);
         Route::delete('/reviews/{review}', [\App\Http\Controllers\Api\V1\Reviews\ReviewController::class, 'destroy']);
     });
+
+    // Categories Module
+    Route::get('/categories', [\App\Http\Controllers\Api\V1\Categories\CategoryController::class, 'index']);
+    Route::get('/categories/{category}', [\App\Http\Controllers\Api\V1\Categories\CategoryController::class, 'show']);
+    Route::middleware('auth:sanctum')->group(function () {
+        Route::apiResource('categories', \App\Http\Controllers\Api\V1\Categories\CategoryController::class)->except(['index', 'show']);
+    });
 });
