@@ -23,6 +23,8 @@ class DatabaseSeeder extends Seeder
             PaymentMethodSeeder::class,
             OrderSeeder::class,
             PaymentSeeder::class,
+            AddressSeeder::class,
+            WishlistSeeder::class,
         ]);
     }
 }
