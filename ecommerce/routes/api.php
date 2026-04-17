@@ -102,4 +102,11 @@ Route::prefix('v1')->group(function () {
         Route::put('/addresses/{address}', [\App\Http\Controllers\Api\V1\Customers\CustomerController::class, 'updateAddress']);
         Route::delete('/addresses/{address}', [\App\Http\Controllers\Api\V1\Customers\CustomerController::class, 'deleteAddress']);
     });
+
+    // Wishlist Module
+    Route::middleware('auth:sanctum')->prefix('wishlist')->group(function () {
+        Route::get('/', [\App\Http\Controllers\Api\V1\Wishlist\WishlistController::class, 'index']);
+        Route::post('/add', [\App\Http\Controllers\Api\V1\Wishlist\WishlistController::class, 'add']);
+        Route::delete('/{productId}', [\App\Http\Controllers\Api\V1\Wishlist\WishlistController::class, 'remove']);
+    });
 });
