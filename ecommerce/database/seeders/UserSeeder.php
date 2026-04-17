@@ -36,5 +36,15 @@ class UserSeeder extends Seeder
                 'model_id' => $user->id,
             ]);
         });
+
+        // Create Sellers
+        User::factory(5)->create()->each(function ($user) {
+            $sellerRole = Role::where('name', 'seller')->first();
+            DB::table('model_has_roles')->insert([
+                'role_id' => $sellerRole->id,
+                'model_type' => User::class,
+                'model_id' => $user->id,
+            ]);
+        });
     }
 }

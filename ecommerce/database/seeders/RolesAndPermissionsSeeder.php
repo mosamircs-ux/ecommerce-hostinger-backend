@@ -31,5 +31,8 @@ class RolesAndPermissionsSeeder extends Seeder
         $manager->permissions()->sync(Permission::whereIn('name', ['manage-products', 'manage-orders'])->get());
 
         Role::firstOrCreate(['name' => 'customer', 'guard_name' => 'web']);
+        
+        $seller = Role::firstOrCreate(['name' => 'seller', 'guard_name' => 'web']);
+        $seller->permissions()->sync(Permission::whereIn('name', ['manage-products', 'manage-orders'])->get());
     }
 }

@@ -17,8 +17,14 @@ class ProductSeeder extends Seeder
     {
         $categories = Category::all();
         $brands = Brand::all();
+        $sellers = \App\Models\Seller::all();
 
-        Product::factory(50)->create()->each(function ($product) use ($categories, $brands) {
+        Product::factory(50)->create()->each(function ($product) use ($categories, $brands, $sellers) {
+            // Assign Seller
+            if ($sellers->isNotEmpty()) {
+                $product->update(['seller_id' => $sellers->random()->id]);
+            }
+
             // Add translations
             ProductTranslation::create([
                 'product_id' => $product->id,

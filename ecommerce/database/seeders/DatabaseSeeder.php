@@ -14,11 +14,15 @@ class DatabaseSeeder extends Seeder
         $this->call([
             RolesAndPermissionsSeeder::class,
             UserSeeder::class,
+            SellerSeeder::class,
             CategorySeeder::class,
             BrandSeeder::class,
             ProductSeeder::class,
+            ReviewSeeder::class,
+            CouponSeeder::class,
             PaymentMethodSeeder::class,
             OrderSeeder::class,
+            PaymentSeeder::class,
         ]);
     }
 }
