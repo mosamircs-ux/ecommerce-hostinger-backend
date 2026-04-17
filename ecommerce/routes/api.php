@@ -41,4 +41,19 @@ Route::prefix('v1')->group(function () {
     Route::middleware('auth:sanctum')->group(function () {
         Route::apiResource('payments', \App\Http\Controllers\Api\V1\Payments\PaymentController::class);
     });
+
+    // Cart Module
+    Route::prefix('cart')->group(function () {
+        Route::get('/', [\App\Http\Controllers\Api\V1\Carts\CartController::class, 'index']);
+        Route::post('/add', [\App\Http\Controllers\Api\V1\Carts\CartController::class, 'store']);
+        Route::put('/{itemId}', [\App\Http\Controllers\Api\V1\Carts\CartController::class, 'update']);
+        Route::delete('/{itemId}', [\App\Http\Controllers\Api\V1\Carts\CartController::class, 'destroy']);
+        Route::delete('/', [\App\Http\Controllers\Api\V1\Carts\CartController::class, 'clear']);
+    });
+
+    // Coupons Module
+    Route::middleware('auth:sanctum')->group(function () {
+        Route::post('/coupons/apply', [\App\Http\Controllers\Api\V1\Coupons\CouponController::class, 'apply']);
+        Route::apiResource('coupons', \App\Http\Controllers\Api\V1\Coupons\CouponController::class);
+    });
 });
