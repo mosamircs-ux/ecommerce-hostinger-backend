@@ -42,14 +42,6 @@ Route::prefix('v1')->group(function () {
         Route::apiResource('payments', \App\Http\Controllers\Api\V1\Payments\PaymentController::class);
     });
 
-    // Cart Module
-    Route::prefix('cart')->group(function () {
-        Route::get('/', [\App\Http\Controllers\Api\V1\Carts\CartController::class, 'index']);
-        Route::post('/add', [\App\Http\Controllers\Api\V1\Carts\CartController::class, 'store']);
-        Route::put('/{itemId}', [\App\Http\Controllers\Api\V1\Carts\CartController::class, 'update']);
-        Route::delete('/{itemId}', [\App\Http\Controllers\Api\V1\Carts\CartController::class, 'destroy']);
-        Route::delete('/', [\App\Http\Controllers\Api\V1\Carts\CartController::class, 'clear']);
-    });
 
     // Coupons Module
     Route::middleware('auth:sanctum')->group(function () {
@@ -91,5 +83,14 @@ Route::prefix('v1')->group(function () {
     Route::get('/products/{product}/variants/{variant}', [\App\Http\Controllers\Api\V1\ProductVariants\VariantController::class, 'show']);
     Route::middleware('auth:sanctum')->group(function () {
         Route::apiResource('products.variants', \App\Http\Controllers\Api\V1\ProductVariants\VariantController::class)->except(['index', 'show']);
+    });
+
+    // Cart Module
+    Route::prefix('cart')->group(function () {
+        Route::get('/', [\App\Http\Controllers\Api\V1\Cart\CartController::class, 'index']);
+        Route::post('/add', [\App\Http\Controllers\Api\V1\Cart\CartController::class, 'addItem']);
+        Route::put('/items/{item}', [\App\Http\Controllers\Api\V1\Cart\CartController::class, 'updateItem']);
+        Route::delete('/items/{item}', [\App\Http\Controllers\Api\V1\Cart\CartController::class, 'removeItem']);
+        Route::delete('/clear', [\App\Http\Controllers\Api\V1\Cart\CartController::class, 'clear']);
     });
 });
