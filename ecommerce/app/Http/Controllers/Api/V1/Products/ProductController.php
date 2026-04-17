@@ -22,7 +22,19 @@ class ProductController extends BaseController
 
     public function index(Request $request): JsonResponse
     {
-        $products = $this->productService->listProducts($request->get('per_page', 10));
+        $filters = array_filter([
+            'category_id' => $request->get('category_id'),
+            'price_min'   => $request->get('price_min'),
+            'price_max'   => $request->get('price_max'),
+            'search'      => $request->get('search'),
+            'sort'        => $request->get('sort'),
+        ]);
+
+        $products = $this->productService->listProducts(
+            $request->get('per_page', 12),
+            $filters
+        );
+
         return $this->success(ProductResource::collection($products));
     }
 

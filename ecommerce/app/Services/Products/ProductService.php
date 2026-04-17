@@ -18,13 +18,16 @@ class ProductService extends BaseService
         $this->productRepository = $productRepository;
     }
 
-    public function listProducts(int $perPage = 10)
+    public function listProducts(int $perPage = 10, array $filters = [])
     {
         $page = request()->get('page', 1);
-        $key = self::CACHE_KEY . "_page_{$page}_per_{$perPage}";
 
-        return Cache::remember($key, now()->addMinutes(30), function () use ($perPage) {
-            return $this->productRepository->getPaginated($perPage);
+        // Build a deterministic cache key from all active filters
+        $filterKey = !empty($filters) ? '_' . md5(serialize($filters)) : '';
+        $key = self::CACHE_KEY . "_page_{$page}_per_{$perPage}{$filterKey}";
+
+        return Cache::remember($key, now()->addMinutes(30), function () use ($perPage, $filters) {
+            return $this->productRepository->getPaginated($perPage, $filters);
         });
     }
 
