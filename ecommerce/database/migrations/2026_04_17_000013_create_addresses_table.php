@@ -36,6 +36,7 @@ return new class extends Migration
             $table->boolean('is_default')->default(false)->index();
             
             $table->timestamps();
+            $table->softDeletes();
         });
     }
 

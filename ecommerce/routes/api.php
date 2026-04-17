@@ -93,4 +93,13 @@ Route::prefix('v1')->group(function () {
         Route::delete('/items/{item}', [\App\Http\Controllers\Api\V1\Cart\CartController::class, 'removeItem']);
         Route::delete('/clear', [\App\Http\Controllers\Api\V1\Cart\CartController::class, 'clear']);
     });
+
+    // Customers Module
+    Route::middleware('auth:sanctum')->prefix('customer')->group(function () {
+        Route::get('/profile', [\App\Http\Controllers\Api\V1\Customers\CustomerController::class, 'profile']);
+        Route::get('/addresses', [\App\Http\Controllers\Api\V1\Customers\CustomerController::class, 'listAddresses']);
+        Route::post('/addresses', [\App\Http\Controllers\Api\V1\Customers\CustomerController::class, 'storeAddress']);
+        Route::put('/addresses/{address}', [\App\Http\Controllers\Api\V1\Customers\CustomerController::class, 'updateAddress']);
+        Route::delete('/addresses/{address}', [\App\Http\Controllers\Api\V1\Customers\CustomerController::class, 'deleteAddress']);
+    });
 });
