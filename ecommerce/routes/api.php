@@ -78,4 +78,11 @@ Route::prefix('v1')->group(function () {
     Route::middleware('auth:sanctum')->group(function () {
         Route::apiResource('categories', \App\Http\Controllers\Api\V1\Categories\CategoryController::class)->except(['index', 'show']);
     });
+
+    // Brands Module
+    Route::get('/brands', [\App\Http\Controllers\Api\V1\Brands\BrandController::class, 'index']);
+    Route::get('/brands/{brand}', [\App\Http\Controllers\Api\V1\Brands\BrandController::class, 'show']);
+    Route::middleware('auth:sanctum')->group(function () {
+        Route::apiResource('brands', \App\Http\Controllers\Api\V1\Brands\BrandController::class)->except(['index', 'show']);
+    });
 });
