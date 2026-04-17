@@ -85,4 +85,11 @@ Route::prefix('v1')->group(function () {
     Route::middleware('auth:sanctum')->group(function () {
         Route::apiResource('brands', \App\Http\Controllers\Api\V1\Brands\BrandController::class)->except(['index', 'show']);
     });
+
+    // Product Variants Module
+    Route::get('/products/{product}/variants', [\App\Http\Controllers\Api\V1\ProductVariants\VariantController::class, 'index']);
+    Route::get('/products/{product}/variants/{variant}', [\App\Http\Controllers\Api\V1\ProductVariants\VariantController::class, 'show']);
+    Route::middleware('auth:sanctum')->group(function () {
+        Route::apiResource('products.variants', \App\Http\Controllers\Api\V1\ProductVariants\VariantController::class)->except(['index', 'show']);
+    });
 });
