@@ -29,6 +29,23 @@ class ProductResource extends JsonResource
             'brands' => $this->brands->map(function ($brand) {
                 return ['id' => $brand->id, 'name' => $brand->name];
             }),
+            'variants' => $this->variants->map(function ($variant) {
+                return [
+                    'id' => $variant->id,
+                    'sku' => $variant->sku,
+                    'price' => $variant->price,
+                    'stock' => $variant->stock,
+                    'attributes' => $variant->attributes,
+                ];
+            }),
+            'images' => $this->images->map(function ($image) {
+                return [
+                    'id' => $image->id,
+                    'path' => $image->path,
+                    'is_main' => (bool)$image->is_main,
+                    'order' => $image->order,
+                ];
+            }),
             'created_at' => $this->created_at->toDateTimeString(),
         ];
     }

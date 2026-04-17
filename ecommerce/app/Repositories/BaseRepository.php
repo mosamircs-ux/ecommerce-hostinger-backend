@@ -19,6 +19,11 @@ abstract class BaseRepository
         return $this->model->all();
     }
 
+    public function getPaginated(int $perPage = 10, array $relations = [])
+    {
+        return $this->model->with($relations)->paginate($perPage);
+    }
+
     public function find(int $id): ?Model
     {
         return $this->model->find($id);

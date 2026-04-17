@@ -24,4 +24,21 @@ Route::prefix('v1')->group(function () {
         Route::post('/orders/{order}/status', [\App\Http\Controllers\Api\V1\Orders\OrderController::class, 'updateStatus']);
         Route::apiResource('orders', \App\Http\Controllers\Api\V1\Orders\OrderController::class);
     });
+
+    // Users Module
+    Route::middleware('auth:sanctum')->group(function () {
+        Route::post('/users/{user}/roles', [\App\Http\Controllers\Api\V1\Users\UserController::class, 'assignRoles']);
+        Route::apiResource('users', \App\Http\Controllers\Api\V1\Users\UserController::class);
+    });
+
+    // Roles & Permissions Module
+    Route::middleware('auth:sanctum')->group(function () {
+        Route::apiResource('roles', \App\Http\Controllers\Api\V1\Roles\RoleController::class);
+        Route::apiResource('permissions', \App\Http\Controllers\Api\V1\Permissions\PermissionController::class)->only(['index', 'store', 'destroy']);
+    });
+
+    // Payments Module
+    Route::middleware('auth:sanctum')->group(function () {
+        Route::apiResource('payments', \App\Http\Controllers\Api\V1\Payments\PaymentController::class);
+    });
 });

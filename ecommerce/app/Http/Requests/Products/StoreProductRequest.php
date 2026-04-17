@@ -27,6 +27,15 @@ class StoreProductRequest extends FormRequest
             'category_ids.*' => 'exists:categories,id',
             'brand_ids' => 'nullable|array',
             'brand_ids.*' => 'exists:brands,id',
+            'variants' => 'nullable|array',
+            'variants.*.sku' => 'required|string|unique:product_variants,sku',
+            'variants.*.price' => 'required|numeric|min:0',
+            'variants.*.stock' => 'required|integer|min:0',
+            'variants.*.attributes' => 'nullable|array',
+            'images' => 'nullable|array',
+            'images.*.path' => 'required|string',
+            'images.*.is_main' => 'boolean',
+            'images.*.order' => 'integer',
         ];
     }
 }

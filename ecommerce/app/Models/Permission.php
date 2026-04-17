@@ -2,9 +2,12 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
+use Spatie\Permission\Models\Permission as SpatiePermission;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
-class Permission extends Model
+class Permission extends SpatiePermission
 {
-    protected $fillable = ['name', 'guard_name'];
+    use HasFactory;
+
+    protected $guard_name = 'api';
 }

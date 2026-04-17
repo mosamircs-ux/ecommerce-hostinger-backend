@@ -2,14 +2,12 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
+use Spatie\Permission\Models\Role as SpatieRole;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
-class Role extends Model
+class Role extends SpatieRole
 {
-    protected $fillable = ['name', 'guard_name'];
+    use HasFactory;
 
-    public function permissions()
-    {
-        return $this->belongsToMany(Permission::class, 'role_has_permissions');
-    }
+    protected $guard_name = 'api';
 }

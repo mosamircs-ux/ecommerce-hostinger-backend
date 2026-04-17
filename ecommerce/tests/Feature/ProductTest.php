@@ -100,4 +100,80 @@ class ProductTest extends TestCase
         $response->assertStatus(200);
         $this->assertSoftDeleted('products', ['id' => $product->id]);
     }
+
+    public function test_can_create_product_with_variants_and_images()
+    {
+        $category = Category::factory()->create();
+        
+        $data = [
+            'slug' => 'variant-product',
+            'price' => 200,
+            'stock' => 50,
+            'status' => 'published',
+            'en' => ['name' => 'V Product', 'description' => 'V Desc'],
+            'ar' => ['name' => 'V Product Ar', 'description' => 'V Desc Ar'],
+            'category_ids' => [$category->id],
+            'variants' => [
+                [
+                    'sku' => 'V1-RED',
+                    'price' => 210,
+                    'stock' => 20,
+                    'attributes' => ['color' => 'red', 'size' => 'L']
+                ],
+                [
+                    'sku' => 'V1-BLUE',
+                    'price' => 215,
+                    'stock' => 30,
+                    'attributes' => ['color' => 'blue', 'size' => 'M']
+                ]
+            ],
+            'images' => [
+                ['path' => 'products/p1.jpg', 'is_main' => true, 'order' => 1],
+                ['path' => 'products/p2.jpg', 'is_main' => false, 'order' => 2],
+            ]
+        ];
+
+        $response = $this->postJson('/api/v1/products', $data);
+
+        $response->assertStatus(201);
+        $this->assertDatabaseHas('product_variants', ['sku' => 'V1-RED', 'price' => 210]);
+        $this->assertDatabaseHas('product_variants', ['sku' => 'V1-BLUE', 'price' => 215]);
+        $this->assertDatabaseHas('product_images', ['path' => 'products/p1.jpg', 'is_main' => 1]);
+    }
+
+    public function test_can_update_product_with_variants()
+    {
+        $product = Product::factory()->create();
+        $variant = $product->variants()->create([
+            'sku' => 'OLD-SKU',
+            'price' => 10,
+            'stock' => 5,
+            'attributes' => ['color' => 'black']
+        ]);
+
+        $data = [
+            'price' => 300,
+            'variants' => [
+                [
+                    'id' => $variant->id,
+                    'sku' => 'UPDATED-SKU',
+                    'price' => 15,
+                    'stock' => 10,
+                    'attributes' => ['color' => 'white']
+                ],
+                [
+                    'sku' => 'NEW-VARIANT',
+                    'price' => 20,
+                    'stock' => 5,
+                    'attributes' => ['color' => 'blue']
+                ]
+            ]
+        ];
+
+        $response = $this->putJson('/api/v1/products/' . $product->id, $data);
+
+        $response->assertStatus(200);
+        $this->assertDatabaseHas('product_variants', ['id' => $variant->id, 'sku' => 'UPDATED-SKU']);
+        $this->assertDatabaseHas('product_variants', ['sku' => 'NEW-VARIANT', 'price' => 20]);
+    }
 }

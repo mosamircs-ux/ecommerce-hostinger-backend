@@ -34,7 +34,7 @@ class ProductController extends BaseController
 
     public function show(Product $product): JsonResponse
     {
-        return $this->success(new ProductResource($product->load(['translations', 'categories', 'brands'])));
+        return $this->success(new ProductResource($product->load(['translations', 'categories', 'brands', 'variants', 'images'])));
     }
 
     public function update(UpdateProductRequest $request, Product $product): JsonResponse

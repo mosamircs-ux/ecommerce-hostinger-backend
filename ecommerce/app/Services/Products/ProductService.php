@@ -5,11 +5,13 @@ namespace App\Services\Products;
 use App\Models\Product;
 use App\Repositories\Products\ProductRepository;
 use App\Services\BaseService;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 class ProductService extends BaseService
 {
     protected ProductRepository $productRepository;
+    protected const CACHE_KEY = 'products_list';
 
     public function __construct(ProductRepository $productRepository)
     {
@@ -18,7 +20,12 @@ class ProductService extends BaseService
 
     public function listProducts(int $perPage = 10)
     {
-        return $this->productRepository->getPaginated($perPage);
+        $page = request()->get('page', 1);
+        $key = self::CACHE_KEY . "_page_{$page}_per_{$perPage}";
+
+        return Cache::remember($key, now()->addMinutes(30), function () use ($perPage) {
+            return $this->productRepository->getPaginated($perPage);
+        });
     }
 
     public function createProduct(array $data): Product
@@ -52,7 +59,23 @@ class ProductService extends BaseService
                 $product->brands()->sync($data['brand_ids']);
             }
 
-            return $product->load(['translations', 'categories', 'brands']);
+            // Handle Variants
+            if (isset($data['variants'])) {
+                foreach ($data['variants'] as $variant) {
+                    $product->variants()->create($variant);
+                }
+            }
+
+            // Handle Images
+            if (isset($data['images'])) {
+                foreach ($data['images'] as $image) {
+                    $product->images()->create($image);
+                }
+            }
+
+            $this->clearListCache();
+
+            return $product->load(['translations', 'categories', 'brands', 'variants', 'images']);
         });
     }
 
@@ -88,12 +111,49 @@ class ProductService extends BaseService
                 $product->brands()->sync($data['brand_ids']);
             }
 
-            return $product->load(['translations', 'categories', 'brands']);
+            // Handle Variants (Sync)
+            if (isset($data['variants'])) {
+                $variantIds = collect($data['variants'])->pluck('id')->filter()->toArray();
+                $product->variants()->whereNotIn('id', $variantIds)->delete();
+                foreach ($data['variants'] as $variantData) {
+                    if (isset($variantData['id'])) {
+                        $product->variants()->where('id', $variantData['id'])->update($variantData);
+                    } else {
+                        $product->variants()->create($variantData);
+                    }
+                }
+            }
+
+            // Handle Images (Sync)
+            if (isset($data['images'])) {
+                $imageIds = collect($data['images'])->pluck('id')->filter()->toArray();
+                $product->images()->whereNotIn('id', $imageIds)->delete();
+                foreach ($data['images'] as $imageData) {
+                    if (isset($imageData['id'])) {
+                        $product->images()->where('id', $imageData['id'])->update($imageData);
+                    } else {
+                        $product->images()->create($imageData);
+                    }
+                }
+            }
+
+            $this->clearListCache();
+
+            return $product->load(['translations', 'categories', 'brands', 'variants', 'images']);
         });
     }
 
     public function deleteProduct(Product $product): bool
     {
+        $this->clearListCache();
         return $product->delete();
+    }
+
+    protected function clearListCache(): void
+    {
+        // For production, use Cache::tags(['products'])->flush() if using Redis/Memcached
+        // For file/database driver, we might need a custom way to clear by prefix
+        // For this implementation, we clear all cache to ensure consistency
+        Cache::flush(); 
     }
 }

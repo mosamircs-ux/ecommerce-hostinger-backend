@@ -29,6 +29,17 @@ class UpdateProductRequest extends FormRequest
             'category_ids.*' => 'exists:categories,id',
             'brand_ids' => 'sometimes|array',
             'brand_ids.*' => 'exists:brands,id',
+            'variants' => 'sometimes|array',
+            'variants.*.id' => 'sometimes|exists:product_variants,id',
+            'variants.*.sku' => 'sometimes|string',
+            'variants.*.price' => 'sometimes|numeric|min:0',
+            'variants.*.stock' => 'sometimes|integer|min:0',
+            'variants.*.attributes' => 'sometimes|array',
+            'images' => 'sometimes|array',
+            'images.*.id' => 'sometimes|exists:product_images,id',
+            'images.*.path' => 'sometimes|string',
+            'images.*.is_main' => 'sometimes|boolean',
+            'images.*.order' => 'sometimes|integer',
         ];
     }
 }
